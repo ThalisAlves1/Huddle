@@ -27,9 +27,12 @@ export function SetorialPage() {
   const [erro, setErro] = useState('')
   const [erroPresencas, setErroPresencas] = useState('')
   const [loadingPresencas, setLoadingPresencas] = useState(false)
+  const [gerandoPdf, setGerandoPdf] = useState(false)
+  const [erroPdf, setErroPdf] = useState('')
   const [qr, setQr] = useState('')
   const [aviso, setAviso] = useState('')
   const mutacaoEmCurso = useRef(false)
+  const pdfEmCurso = useRef(false)
   const reuniao = reunioes.find(h => h.id === selecionada)
   const link = reuniao ? `${window.location.origin}/setorial/presenca/${reuniao.token}` : ''
 
@@ -79,6 +82,7 @@ export function SetorialPage() {
     // oxlint-disable-next-line react/set-state-in-effect
     setQr('')
     setAviso('')
+    setErroPdf('')
     if (link) void QRCode.toDataURL(link, { width: 400, margin: 2 }).then(imagem => {
       if (ativo) setQr(imagem)
     }).catch(e => { if (ativo) setErro(mensagemSetorial(e)) })
@@ -120,6 +124,28 @@ export function SetorialPage() {
     catch { setAviso('Copie o endereço exibido abaixo do QR code.') }
   }
 
+  async function baixarRelatorio() {
+    if (!reuniao || aberta(reuniao) || pdfEmCurso.current) return
+    const reuniaoRelatorio = reuniao
+    pdfEmCurso.current = true
+    setGerandoPdf(true)
+    setErroPdf('')
+    try {
+      // Consulta a lista final para incluir confirmações feitas imediatamente antes do encerramento.
+      const { data, error } = await supabase.rpc('get_presencas_setoriais', { p_huddle_id: reuniaoRelatorio.id })
+      if (error) throw error
+      if (!Array.isArray(data)) throw new Error('Não foi possível carregar as presenças para o relatório.')
+      const { gerarPdfPresencaSetorial } = await import('../lib/sectorHuddlePdf')
+      const documento = gerarPdfPresencaSetorial(reuniaoRelatorio, data as Presenca[])
+      documento.save(`presencas-setorial-${reuniaoRelatorio.id}.pdf`)
+    } catch (error) {
+      setErroPdf(`Não foi possível baixar o relatório. ${mensagemSetorial(error)}`)
+    } finally {
+      pdfEmCurso.current = false
+      setGerandoPdf(false)
+    }
+  }
+
   return (
     <main className="setorial-page">
       <header className="setorial-header"><div><span className="setorial-eyebrow">HUDDLE</span><h1>Reuniões setoriais</h1><p>Presença por QR code, sem login para os participantes.</p></div><Link to="/">Voltar ao painel</Link></header>
@@ -157,7 +183,16 @@ export function SetorialPage() {
               <p>Disponível até {formatarDataSetorial(reuniao.expira_em)}</p>
               <div className="setorial-actions"><button onClick={copiar}>Copiar link</button>{qr && <a download={`qr-setorial-${reuniao.id}.png`} href={qr}>Baixar QR code</a>}<button disabled={ocupado} onClick={encerrar}>Encerrar confirmações</button></div>
               {aviso && <p role="status">{aviso}</p>}
-            </> : <p>Confirmações encerradas. A lista de presença continua disponível abaixo.</p>}
+            </> : <>
+              <p>Confirmações encerradas. O relatório de presença está disponível para download.</p>
+              <button type="button" className="sector-huddle-action" disabled={gerandoPdf} aria-busy={gerandoPdf} onClick={baixarRelatorio}>
+                <span className="sector-huddle-action__icon" aria-hidden="true">
+                  {gerandoPdf ? <span className="sector-huddle-action__spinner" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5" /></svg>}
+                </span>
+                <span>{gerandoPdf ? 'Gerando relatório...' : 'Baixar relatório de presença em PDF'}</span>
+              </button>
+              {erroPdf && <p className="setorial-error" role="alert">{erroPdf}</p>}
+            </>}
           </section>}
         </div>
         {reuniao && <section className="setorial-card"><h2>Presenças · {reuniao.titulo}</h2><p>A lista atualiza a cada 10 segundos.</p>
