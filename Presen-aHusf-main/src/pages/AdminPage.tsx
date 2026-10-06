@@ -6,6 +6,7 @@ import {
 } from 'react'
 
 import logoHorizontal from '../assets/logo-huddle-horizontal.png'
+import { Link } from 'react-router'
 import logoVertical from '../assets/logo-huddle-vertical.png'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -13,6 +14,7 @@ import { useAuth } from '../hooks/useAuth'
 import '../styles/admin-filters.css'
 import '../styles/huddle-brand.css'
 import '../styles/no-emoji.css'
+import '../styles/sector-huddle-action.css'
 
 
 type Perfil = 'COLABORADOR' | 'LIDER' | 'ADMIN'
@@ -1626,6 +1628,10 @@ export function AdminPage() {
           <p>
             Presenças, usuários e setores
           </p>
+          <Link className="sector-huddle-action" to="/setorial">
+            <span className="sector-huddle-action__icon" aria-hidden="true">+</span>
+            <span>Criar huddle setorial</span>
+          </Link>
         </div>
 
         <button

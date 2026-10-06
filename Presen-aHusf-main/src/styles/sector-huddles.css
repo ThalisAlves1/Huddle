@@ -1,0 +1,40 @@
+.setorial-page { max-width: 1120px; margin: 0 auto; padding: 32px 20px; color: #172338; }
+.setorial-page h1 { font-size: clamp(24px, 4vw, 34px); margin: 8px 0 12px; }
+.setorial-page h2 { font-size: 21px; margin-bottom: 14px; }
+.setorial-page p { line-height: 1.6; margin: 12px 0; }
+.setorial-header { display: flex; gap: 24px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.setorial-page a { color: #2451a4; }
+.setorial-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #2451a4; }
+.setorial-card { background: white; padding: 26px; border: 1px solid #dce3ef; border-radius: 18px; margin-bottom: 24px; box-shadow: 0 8px 24px #17233806; }
+.setorial-form fieldset { border: 0; display: grid; gap: 18px; padding: 0; margin: 20px 0; min-width: 0; }
+.setorial-form label { display: grid; gap: 8px; font-weight: 600; font-size: 14px; }
+.setorial-form input, .setorial-form select { width: 100%; min-width: 0; font: inherit; padding: 13px 12px; border: 1px solid #a6b4ca; border-radius: 9px; background: white; color: #172338; }
+.setorial-page button, .setorial-actions a { font: inherit; border-radius: 9px; border: 1px solid #a6b4ca; padding: 12px 16px; background: white; color: #172338; }
+.setorial-page .setorial-primary { background: #2451a4; color: white; border-color: #2451a4; font-weight: 600; }
+.setorial-page button:disabled { opacity: .6; cursor: wait; }
+.setorial-page :focus-visible { outline: 3px solid #5d91ed; outline-offset: 3px; }
+.setorial-create fieldset { grid-template-columns: 1.4fr 1fr 1fr; }
+.setorial-form .setorial-checkbox { display: flex; align-items: flex-start; line-height: 1.6; font-weight: 400; }
+.setorial-checkbox input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; accent-color: #2451a4; }
+.setorial-error { color: #a01e29; background: #fff0f1; border: 1px solid #edc0c5; padding: 12px; border-radius: 9px; }
+.setorial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.setorial-meetings { display: grid; gap: 12px; max-height: 480px; overflow-y: auto; }
+.setorial-meetings button { display: grid; gap: 8px; text-align: left; }
+.setorial-meetings span { font-size: 13px; line-height: 1.5; }
+.setorial-meetings .selected { border-color: #2451a4; background: #edf3ff; }
+.setorial-qr { text-align: center; min-width: 0; }
+.setorial-qr img { width: 100%; max-width: 260px; display: block; margin: 16px auto; }
+.setorial-url { display: block; overflow-wrap: anywhere; font-size: 13px; }
+.setorial-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.setorial-table { overflow-x: auto; }
+.setorial-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.setorial-table th, .setorial-table td { padding: 14px 12px; border-bottom: 1px solid #dce3ef; }
+.setorial-table th { background: #f1f5fb; font-size: 13px; }
+.setorial-public { max-width: 560px; }
+.setorial-logo { display: block; max-width: 180px; margin: 0 auto 28px; }
+.setorial-public .setorial-primary { width: 100%; }
+@media (max-width: 700px) {
+  .setorial-header { align-items: flex-start; flex-direction: column; }
+  .setorial-grid, .setorial-create fieldset { grid-template-columns: 1fr; }
+  .setorial-card { padding: 20px; }
+}

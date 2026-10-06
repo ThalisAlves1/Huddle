@@ -4,9 +4,35 @@
 
 create extension if not exists pgcrypto;
 
-create type public.perfil_usuario as enum ('COLABORADOR', 'LIDER', 'ADMIN');
-create type public.status_huddle as enum ('AGENDADO', 'EM_ANDAMENTO', 'ENCERRADO', 'CANCELADO');
-create type public.status_presenca as enum ('PRESENTE', 'ATRASADO');
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_type t
+    JOIN pg_namespace n ON n.oid = t.typnamespace
+    WHERE n.nspname = 'public' AND t.typname = 'perfil_usuario'
+  ) THEN
+    CREATE TYPE public.perfil_usuario AS ENUM ('COLABORADOR', 'LIDER', 'ADMIN');
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_type t
+    JOIN pg_namespace n ON n.oid = t.typnamespace
+    WHERE n.nspname = 'public' AND t.typname = 'status_huddle'
+  ) THEN
+    CREATE TYPE public.status_huddle AS ENUM ('AGENDADO', 'EM_ANDAMENTO', 'ENCERRADO', 'CANCELADO');
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_type t
+    JOIN pg_namespace n ON n.oid = t.typnamespace
+    WHERE n.nspname = 'public' AND t.typname = 'status_presenca'
+  ) THEN
+    CREATE TYPE public.status_presenca AS ENUM ('PRESENTE', 'ATRASADO');
+  END IF;
+END $$;
 
 create table if not exists public.setores (
   id uuid primary key default gen_random_uuid(),
@@ -426,7 +452,7 @@ as $$
     'huddle_status', h.status,
     'huddle_data', h.data_local,
     'iniciado_em', h.iniciado_em,
-    'atraso_apos', h.iniciado_em,
+    'atraso_apos', h.iniciado_em + make_interval(mins => coalesce(h.atraso_apos_minutos, 0)),
     'expira_em', h.expira_em,
     'presenca_id', pr.id,
     'presenca_status', pr.status,
@@ -479,7 +505,16 @@ begin
   if r.status not in ('EM_ANDAMENTO', 'AGENDADO') then raise exception 'Este Huddle nao esta disponivel.'; end if;
   if now() < r.iniciado_em then raise exception 'Este QR Code ainda nao esta valido.'; end if;
   if now() > r.expira_em then raise exception 'Este QR Code expirou.'; end if;
-  v_status := case when r.iniciado_em is not null and now() > r.iniciado_em then 'ATRASADO' else 'PRESENTE' end;
+  v_status := case
+    -- Se a tolerancia for 0, o huddle nao deve ser marcado como atrasado
+    -- apenas por ja ter iniciado. O atraso so conta quando houver um limite
+    -- de tolerancia positivo e o usuario confirmar depois desse tempo.
+    when r.iniciado_em is not null
+      and coalesce(r.atraso_apos_minutos, 0) > 0
+      and now() > (r.iniciado_em + make_interval(mins => r.atraso_apos_minutos))
+      then 'ATRASADO'
+    else 'PRESENTE'
+  end;
   insert into public.presencas (huddle_id, user_id, status, aceite, aceite_em, confirmado_em, aceite_texto, aceite_versao)
   values (r.id, auth.uid(), v_status, p_aceite, now(), now(), 'Confirmo minha participacao no Huddle.', '1.0')
   on conflict (huddle_id, user_id) do update set status = excluded.status, aceite = excluded.aceite, aceite_em = now(), confirmado_em = now();

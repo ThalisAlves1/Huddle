@@ -1,0 +1,84 @@
+.sector-huddle-action,
+.leader-page .sector-huddle-action,
+.admin-header .sector-huddle-action,
+.setorial-page .sector-huddle-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 1px solid #087f75;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #087f75, #06645e);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: 0 5px 14px rgba(6, 100, 94, .18);
+  cursor: pointer;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.sector-huddle-action__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .12);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.sector-huddle-action:not(:disabled):hover {
+  background: linear-gradient(135deg, #066e65, #054e49);
+  box-shadow: 0 8px 20px rgba(6, 100, 94, .24);
+  transform: translateY(-1px);
+}
+
+.sector-huddle-action:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(6, 100, 94, .18);
+}
+
+.sector-huddle-action:focus-visible {
+  outline: 3px solid #087f75;
+  outline-offset: 4px;
+}
+
+.sector-huddle-action:disabled,
+.setorial-page .sector-huddle-action:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sector-huddle-action[aria-busy="true"]:disabled { cursor: wait; }
+.sector-huddle-action__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: sector-huddle-spin .8s linear infinite;
+}
+
+.admin-header .sector-huddle-action { margin-top: 12px; }
+.leader-page .sector-huddle-action { margin-bottom: 14px; }
+
+@keyframes sector-huddle-spin { to { transform: rotate(360deg); } }
+@media (max-width: 700px) {
+  .sector-huddle-action,
+  .setorial-page .sector-huddle-action { width: 100%; padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sector-huddle-action { transition: none; }
+  .sector-huddle-action:not(:disabled):hover { transform: none; }
+  .sector-huddle-action__spinner { animation: none; }
+}

@@ -41,6 +41,10 @@ const EvidencePage = lazy(() =>
   import('./pages/EvidencePage').then(module => ({ default: module.EvidencePage })))
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then(module => ({ default: module.AdminPage })))
+const SetorialPage = lazy(() =>
+  import('./pages/SetorialPage').then(module => ({ default: module.SetorialPage })))
+const PresencaSetorialPage = lazy(() =>
+  import('./pages/PresencaSetorialPage').then(module => ({ default: module.PresencaSetorialPage })))
 
 function App() {
 
@@ -48,6 +52,8 @@ function App() {
 
     <Suspense fallback={<div>Carregando...</div>}>
       <Routes>
+        <Route path="/setorial" element={<ProtectedRoute><SetorialPage /></ProtectedRoute>} />
+        <Route path="/setorial/presenca/:token" element={<PresencaSetorialPage />} />
 
 <Route
   path="/admin"

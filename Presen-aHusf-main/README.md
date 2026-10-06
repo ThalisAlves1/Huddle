@@ -1,5 +1,21 @@
 # React + TypeScript + Vite
 
+## Reuniões setoriais com presença sem login
+
+O painel do líder e o painel administrativo possuem o acesso **Reuniões setoriais** (`/setorial`). O responsável informa título, setor e prazo de confirmação (5 a 1440 minutos). A reunião começa na criação. Cada reunião gera um QR code que abre o formulário público no navegador do celular, em `/setorial/presenca/:token`.
+
+O participante informa nome completo, seu setor, cargo e marca **Confirmo que participei deste huddle setorial**. Não precisa de conta. O responsável pode copiar o link, baixar o QR code, acompanhar a lista e encerrar as confirmações. A expiração também bloqueia novos envios no banco.
+
+### Ativar no Supabase
+
+1. No projeto Supabase já configurado com `supabase/setup.sql`, execute **`supabase/sector-huddles.sql`** no SQL Editor. O script cria duas tabelas e as RPCs do módulo. Pode ser reaplicado.
+2. Confira que os líderes estão ativos e vinculados ao setor correto em `profiles.setor_id`. Líderes criam reuniões para seu próprio setor e consultam as reuniões que criaram. Administradores ativos podem gerenciar todas as reuniões setoriais.
+3. Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` e publique a aplicação. O QR usa o domínio onde o painel foi aberto: para acesso pelos celulares, gere o QR no endereço publicado, não em `localhost`. O `vercel.json` já encaminha as rotas para a aplicação.
+
+As tabelas `huddles_setoriais` e `presencas_setoriais` têm RLS habilitado e nenhum acesso direto para `anon` ou `authenticated`. Acesso público ocorre somente pelas RPCs que validam o token e o prazo; a lista de participantes exige autorização no banco. As presenças setoriais têm lista própria e não entram nos indicadores/PDFs dos huddles diários.
+
+O formulário evita duplicação em reenvios usando uma chave por reunião na sessão do navegador. Como não há login ou matrícula, os dados são autodeclarados: o sistema não verifica identidade nem impede a mesma pessoa de preencher em outro navegador. Guarde o link de presença apenas com os participantes da reunião.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

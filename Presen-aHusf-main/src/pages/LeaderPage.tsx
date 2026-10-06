@@ -9,6 +9,7 @@ import {
 
 import QRCode
   from 'qrcode'
+import '../styles/sector-huddle-action.css'
 
 import {
   supabase,
@@ -658,6 +659,14 @@ export function LeaderPage() {
           </p>
 
         </div>
+        <button
+  type="button"
+  className="leader-history-button sector-huddle-action"
+  onClick={() => navigate('/setorial')}
+>
+  <span className="sector-huddle-action__icon" aria-hidden="true">+</span>
+  <span>Criar huddle setorial</span>
+</button>
         <button
   type="button"
   className="leader-history-button"

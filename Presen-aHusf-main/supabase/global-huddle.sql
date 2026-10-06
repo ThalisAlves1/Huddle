@@ -20,7 +20,10 @@ as $$
     'huddle_status', h.status,
     'huddle_data', h.data_local,
     'iniciado_em', h.iniciado_em,
-    'atraso_apos', h.iniciado_em,
+    'atraso_apos', case
+      when coalesce(h.atraso_apos_minutos, 0) > 0 then h.iniciado_em + make_interval(mins => h.atraso_apos_minutos)
+      else null
+    end,
     'expira_em', h.expira_em,
     'presenca_id', pr.id,
     'presenca_status', pr.status,
