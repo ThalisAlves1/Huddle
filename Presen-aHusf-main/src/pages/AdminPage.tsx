@@ -10,6 +10,7 @@ import { Link } from 'react-router'
 import logoVertical from '../assets/logo-huddle-vertical.png'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import { ConducaoSetorialUsuario } from '../components/ConducaoSetorialUsuario'
 
 import '../styles/admin-filters.css'
 import '../styles/huddle-brand.css'
@@ -3142,6 +3143,13 @@ export function AdminPage() {
                   }
                 </button>
               </form>
+
+              <ConducaoSetorialUsuario
+                key={usuarioEditando.id}
+                usuarioId={usuarioEditando.id}
+                podeLiberar={usuarioEditando.ativo && usuarioEditando.perfil === 'COLABORADOR'
+                  && setores.some(setor => setor.id === usuarioEditando.setor_id && setor.ativo)}
+              />
 
               <form
                 className="admin-credentials-form"

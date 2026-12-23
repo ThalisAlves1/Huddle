@@ -1036,6 +1036,30 @@
 
 /* MODAL DE EDIÇÃO */
 
+.admin-conducao {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--adm-line, #eaecf0);
+}
+
+.admin-conducao label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.admin-conducao input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--adm-teal, #2451a4);
+}
+
+.admin-conducao p {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
 .admin-modal-backdrop,
 .huddle-detail-backdrop {
   position: fixed;

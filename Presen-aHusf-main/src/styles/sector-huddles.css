@@ -31,6 +31,8 @@
 .setorial-table th, .setorial-table td { padding: 14px 12px; border-bottom: 1px solid #dce3ef; }
 .setorial-table th { background: #f1f5fb; font-size: 13px; }
 .setorial-public { max-width: 560px; }
+.setorial-conducao { max-width: 620px; }
+.setorial-conducao .setorial-qr img { max-width: 320px; }
 .setorial-logo { display: block; max-width: 180px; margin: 0 auto 28px; }
 .setorial-public .setorial-primary { width: 100%; }
 @media (max-width: 700px) {

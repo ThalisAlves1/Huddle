@@ -14,6 +14,12 @@ O participante informa nome completo, seu setor, cargo e marca **Confirmo que pa
 
 As tabelas `huddles_setoriais` e `presencas_setoriais` têm RLS habilitado e nenhum acesso direto para `anon` ou `authenticated`. Acesso público ocorre somente pelas RPCs que validam o token e o prazo; a lista de participantes exige autorização no banco. As presenças setoriais têm lista própria e não entram nos indicadores/PDFs dos huddles diários.
 
+### Acesso exclusivo à condução
+
+Em **Administração → Usuários → Editar**, ative **Acesso exclusivo à tela de condução** para um colaborador ativo vinculado a um setor ativo. Ao entrar, a pessoa será direcionada a `/conduzir-huddle`, onde pode iniciar uma reunião do próprio setor, exibir o QR Code e encerrar as confirmações. Desmarque a mesma opção para devolver o acesso normal de colaborador.
+
+Em instalações existentes, reaplique `supabase/sector-huddles.sql` antes de publicar o frontend atualizado. Os QR Codes continuam direcionando à rota pública de presença `/setorial/presenca/:token`.
+
 O formulário evita duplicação em reenvios usando uma chave por reunião na sessão do navegador. Como não há login ou matrícula, os dados são autodeclarados: o sistema não verifica identidade nem impede a mesma pessoa de preencher em outro navegador. Guarde o link de presença apenas com os participantes da reunião.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
