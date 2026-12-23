@@ -4,6 +4,7 @@ import {
   useState,
   type FormEvent,
 } from 'react'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 
 import logoHorizontal from '../assets/logo-huddle-horizontal.png'
 import { Link } from 'react-router'
@@ -262,6 +263,41 @@ function verificarErroResposta(data: unknown): void {
   }
 }
 
+async function invocarFuncaoAdmin(
+  funcao: 'admin-create-user' | 'admin-update-auth',
+  body: Record<string, unknown>
+) {
+  const mensagemSessao = 'Sua sessão expirou. Saia e entre novamente para continuar.'
+  let resultado = await supabase.functions.invoke(funcao, { body })
+
+  if (
+    resultado.error instanceof FunctionsHttpError
+    && resultado.error.context.status === 401
+  ) {
+    const renovacao = await supabase.auth.refreshSession().catch(() => null)
+    const token = renovacao?.data.session?.access_token
+    if (!token || renovacao?.error) throw new Error(mensagemSessao)
+
+    resultado = await supabase.functions.invoke(funcao, {
+      body,
+      headers: { Authorization: `Bearer ${token}` },
+    })
+  }
+
+  const { data, error } = resultado
+  if (error instanceof FunctionsHttpError) {
+    if (error.context.status === 401) throw new Error(mensagemSessao)
+
+    const resposta: unknown = await error.context.json().catch(() => null)
+    verificarErroResposta(resposta)
+    throw new Error('O Supabase não conseguiu concluir a solicitação.')
+  }
+  if (error) throw new Error('Não foi possível conectar ao serviço do Supabase.')
+
+  verificarErroResposta(data)
+  return data
+}
+
 function formatarDataInput(data: Date): string {
   const ano = data.getFullYear()
   const mes = String(data.getMonth() + 1).padStart(2, '0')
@@ -441,6 +477,10 @@ export function AdminPage() {
     atualizandoCredenciais,
     setAtualizandoCredenciais,
   ] = useState(false)
+  const [mensagemCredenciais, setMensagemCredenciais] = useState<{
+    texto: string
+    falha: boolean
+  } | null>(null)
 
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
@@ -1172,27 +1212,14 @@ export function AdminPage() {
         )
       }
 
-      const { data, error } = await supabase
-        .functions
-        .invoke(
-          'admin-create-user',
-          {
-            body: {
-              nome: nome.trim(),
-              matricula: matricula.trim(),
-              email: email.trim().toLowerCase(),
-              password: senha,
-              perfil,
-              setor_id: setorId,
-            },
-          }
-        )
-
-      if (error) {
-        throw error
-      }
-
-      verificarErroResposta(data)
+      await invocarFuncaoAdmin('admin-create-user', {
+        nome: nome.trim(),
+        matricula: matricula.trim(),
+        email: email.trim().toLowerCase(),
+        password: senha,
+        perfil,
+        setor_id: setorId,
+      })
 
       setNome('')
       setMatricula('')
@@ -1229,11 +1256,13 @@ export function AdminPage() {
     setEditSetorId(usuario.setor_id ?? '')
     setEditEmail(usuario.email ?? '')
     setEditNovaSenha('')
+    setMensagemCredenciais(null)
     setErro('')
     setSucesso('')
   }
 
   function fecharEdicao() {
+    if (atualizandoCredenciais) return
     setUsuarioEditando(null)
     setEditNovaSenha('')
   }
@@ -1323,12 +1352,13 @@ export function AdminPage() {
   ) {
     event.preventDefault()
 
-    if (!usuarioEditando) {
+    if (!usuarioEditando || atualizandoCredenciais) {
       return
     }
 
     try {
       setAtualizandoCredenciais(true)
+      setMensagemCredenciais(null)
       setErro('')
       setSucesso('')
 
@@ -1385,18 +1415,7 @@ export function AdminPage() {
         body.password = editNovaSenha
       }
 
-      const { data, error } = await supabase
-        .functions
-        .invoke(
-          'admin-update-auth',
-          { body }
-        )
-
-      if (error) {
-        throw error
-      }
-
-      verificarErroResposta(data)
+      const data = await invocarFuncaoAdmin('admin-update-auth', body)
 
       const avisoNotificacao =
         informouSenha
@@ -1430,16 +1449,17 @@ export function AdminPage() {
         }
       })
 
-      setSucesso(
-        avisoNotificacao
+      setMensagemCredenciais({
+        falha: false,
+        texto: avisoNotificacao
           || (
             informouSenha && alterouEmail
               ? `E-mail e senha atualizados com sucesso.${notificacaoEnviada ? ' A notificação foi enviada.' : ''}`
               : alterouEmail
                 ? 'E-mail atualizado com sucesso.'
                 : `Senha atualizada com sucesso.${notificacaoEnviada ? ' A notificação foi enviada.' : ''}`
-          )
-      )
+          ),
+      })
 
       await carregarDados(false)
     } catch (error) {
@@ -1448,12 +1468,13 @@ export function AdminPage() {
         error
       )
 
-      setErro(
-        obterMensagemErro(
+      setMensagemCredenciais({
+        falha: true,
+        texto: obterMensagemErro(
           error,
           'Não foi possível atualizar as credenciais.'
-        )
-      )
+        ),
+      })
     } finally {
       setAtualizandoCredenciais(false)
     }
@@ -3016,6 +3037,7 @@ export function AdminPage() {
                 <button
                   type="button"
                   onClick={fecharEdicao}
+                  disabled={atualizandoCredenciais}
                   aria-label="Fechar edição"
                 >Fechar</button>
               </div>
@@ -3214,12 +3236,21 @@ export function AdminPage() {
                       : 'Atualizar e-mail ou senha'
                   }
                 </button>
+                {mensagemCredenciais && (
+                  <div
+                    className={mensagemCredenciais.falha ? 'scanner-error' : 'admin-success'}
+                    role={mensagemCredenciais.falha ? 'alert' : 'status'}
+                  >
+                    {mensagemCredenciais.texto}
+                  </div>
+                )}
               </form>
 
               <button
                 type="button"
                 className="leader-back-button admin-close-edit"
                 onClick={fecharEdicao}
+                disabled={atualizandoCredenciais}
               >
                 Fechar
               </button>
