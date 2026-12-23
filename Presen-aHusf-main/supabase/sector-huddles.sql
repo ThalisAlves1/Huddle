@@ -39,6 +39,7 @@ revoke all on public.condutores_huddle_setorial from public, anon, authenticated
 -- A troca de perfil, setor e status passa pelas funções administrativas.
 revoke update on public.profiles from public, anon, authenticated;
 revoke update (perfil, setor_id, ativo) on public.profiles from public, anon, authenticated;
+grant update (nome, matricula, email) on public.profiles to authenticated;
 
 create or replace function public.tem_conducao_exclusiva_setorial()
 returns boolean language sql stable security definer set search_path = '' as $$
