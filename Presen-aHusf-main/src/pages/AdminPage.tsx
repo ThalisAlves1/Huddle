@@ -3042,6 +3042,13 @@ export function AdminPage() {
                 >Fechar</button>
               </div>
 
+              <ConducaoSetorialUsuario
+                key={usuarioEditando.id}
+                usuarioId={usuarioEditando.id}
+                podeLiberar={usuarioEditando.ativo && usuarioEditando.perfil === 'COLABORADOR'
+                  && setores.some(setor => setor.id === usuarioEditando.setor_id && setor.ativo)}
+              />
+
               <form
                 className="admin-edit-form"
                 onSubmit={salvarEdicao}
@@ -3165,13 +3172,6 @@ export function AdminPage() {
                   }
                 </button>
               </form>
-
-              <ConducaoSetorialUsuario
-                key={usuarioEditando.id}
-                usuarioId={usuarioEditando.id}
-                podeLiberar={usuarioEditando.ativo && usuarioEditando.perfil === 'COLABORADOR'
-                  && setores.some(setor => setor.id === usuarioEditando.setor_id && setor.ativo)}
-              />
 
               <form
                 className="admin-credentials-form"

@@ -1037,9 +1037,11 @@
 /* MODAL DE EDIÇÃO */
 
 .admin-conducao {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--adm-line, #eaecf0);
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--adm-line, #eaecf0);
+  border-left: 3px solid var(--adm-teal, #2451a4);
+  border-radius: 8px;
 }
 
 .admin-conducao label {
